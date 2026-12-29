@@ -8,11 +8,15 @@ namespace {
     deco::Config readConfig() {
         auto mod = Mod::get();
         deco::Config cfg;
-        cfg.outline = mod->getSettingValue<std::string>("mode") == "Outline";
+        auto mode = mod->getSettingValue<std::string>("mode");
+        cfg.mode = mode == "Outline" ? deco::Mode::Outline
+                 : mode == "Glow" ? deco::Mode::Glow : deco::Mode::Shadow;
         cfg.offsetX = static_cast<double>(mod->getSettingValue<int64_t>("offset-x"));
         cfg.offsetY = static_cast<double>(mod->getSettingValue<int64_t>("offset-y"));
         cfg.scale = mod->getSettingValue<double>("scale");
         cfg.color = static_cast<int>(mod->getSettingValue<int64_t>("color"));
+        cfg.glowScale = mod->getSettingValue<double>("glow-scale");
+        cfg.glowColor = static_cast<int>(mod->getSettingValue<int64_t>("glow-color"));
         cfg.editorLayer = static_cast<int>(mod->getSettingValue<int64_t>("editor-layer"));
         return cfg;
     }

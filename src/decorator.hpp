@@ -14,12 +14,16 @@ struct Source {
     bool flipY = false;
 };
 
+enum class Mode { Shadow, Outline, Glow };
+
 struct Config {
-    bool outline = false;       // false = shadow, true = outline
+    Mode mode = Mode::Shadow;
     double offsetX = 4;
     double offsetY = -4;
-    double scale = 1.15;
-    int color = 1010;           // 1010 is always black
+    double scale = 1.15;        // outline thickness
+    int color = 1010;           // shadow/outline color; 1010 is always black
+    double glowScale = 1.4;     // how far the glow spreads
+    int glowColor = 3;          // a bright channel you set to blending
     int editorLayer = 0;        // 0 = don't set a layer
 };
 
@@ -40,16 +44,21 @@ inline void addKey(std::string& out, int key, std::string const& value) {
 
 // One decoration object, copied from a source block
 inline std::string buildOne(Source const& s, Config const& cfg) {
+    bool centered = cfg.mode != Mode::Shadow;          // shadow is offset, the rest stay put
+    int color = cfg.mode == Mode::Glow ? cfg.glowColor : cfg.color;
+    double scale = cfg.mode == Mode::Outline ? cfg.scale
+                 : cfg.mode == Mode::Glow ? cfg.glowScale : 1;
+
     std::string out;
-    addKey(out, 1, std::to_string(s.id));                       // object ID
-    addKey(out, 2, num(cfg.outline ? s.x : s.x + cfg.offsetX)); // X
-    addKey(out, 3, num(cfg.outline ? s.y : s.y + cfg.offsetY)); // Y
-    if (s.rotation != 0) addKey(out, 6, num(s.rotation));       // rotation
-    if (s.flipX) addKey(out, 4, "1");                           // flipped horizontally
-    if (s.flipY) addKey(out, 5, "1");                           // flipped vertically
-    addKey(out, 21, std::to_string(cfg.color));                 // main color channel
-    addKey(out, 22, std::to_string(cfg.color));                 // detail color channel
-    if (cfg.outline && cfg.scale != 1) addKey(out, 32, num(cfg.scale)); // scaling
+    addKey(out, 1, std::to_string(s.id));                        // object ID
+    addKey(out, 2, num(centered ? s.x : s.x + cfg.offsetX));     // X
+    addKey(out, 3, num(centered ? s.y : s.y + cfg.offsetY));     // Y
+    if (s.rotation != 0) addKey(out, 6, num(s.rotation));        // rotation
+    if (s.flipX) addKey(out, 4, "1");                            // flipped horizontally
+    if (s.flipY) addKey(out, 5, "1");                            // flipped vertically
+    addKey(out, 21, std::to_string(color));                     // main color channel
+    addKey(out, 22, std::to_string(color));                     // detail color channel
+    if (scale != 1) addKey(out, 32, num(scale));                // scaling
     addKey(out, 24, "-3");                                      // Z layer: behind the blocks
     addKey(out, 25, "1");                                       // Z order
     addKey(out, 64, "1");                                       // don't fade in
