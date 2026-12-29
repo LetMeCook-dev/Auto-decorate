@@ -1,0 +1,17 @@
+{
+	"geode": "6.2.0",
+	"gd": { "win": "2.2091", "android": "2.2091", "mac": "2.2091", "ios": "2.2091" },
+	"version": "v1.0.0",
+	"id": "broder.auto-deco",
+	"name": "Auto Deco",
+	"developer": "Broder",
+	"description": "One tap adds a clean shadow or outline to the blocks you selected in the editor.",
+	"settings": {
+		"mode": { "type": "string", "name": "Style", "default": "Shadow", "one-of": ["Shadow", "Outline"] },
+		"offset-x": { "type": "int", "name": "Shadow offset X", "default": 4, "min": -30, "max": 30 },
+		"offset-y": { "type": "int", "name": "Shadow offset Y", "default": -4, "min": -30, "max": 30 },
+		"scale": { "type": "float", "name": "Outline thickness", "description": "How much bigger the outline is than the block.", "default": 1.15, "min": 1.02, "max": 1.6, "control": { "slider-step": 0.01 } },
+		"color": { "type": "int", "name": "Color channel", "description": "Which color channel the decoration uses. 1010 is always black.", "default": 1010, "min": 1, "max": 1013 },
+		"editor-layer": { "type": "int", "name": "Put on editor layer", "description": "0 keeps the layer unset. A number lets you hide the decoration separately in the editor.", "default": 0, "min": 0, "max": 999 }
+	}
+}
